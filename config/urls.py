@@ -3,7 +3,8 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
+from django.views.generic import RedirectView
 
 from . import views
 
@@ -14,6 +15,8 @@ handler500 = "config.views.custom_500"
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("healthz/", views.healthcheck, name="healthcheck"),
+    path("accounts/", include("apps.accounts.urls")),
+    path("", RedirectView.as_view(pattern_name="accounts:login", permanent=False), name="home"),
 ]
 
 if settings.DEBUG:
