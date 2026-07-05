@@ -2,17 +2,18 @@
 
 from django.contrib import messages
 from django.contrib.auth import views as auth_views
+from django.contrib.auth.decorators import login_required
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 
-from .forms import LoginForm, RegisterForm
+from .forms import LoginForm, RegisterForm, UserProfileForm
 
 
 def register(request: HttpRequest) -> HttpResponse:
     """Register a new standard staff account."""
     if request.user.is_authenticated:
-        return redirect("home")
+        return redirect("accounts:profile")
 
     if request.method == "POST":
         form = RegisterForm(request.POST)
@@ -57,3 +58,24 @@ class CustomPasswordResetConfirmView(auth_views.PasswordResetConfirmView):
 
 class CustomPasswordResetCompleteView(auth_views.PasswordResetCompleteView):
     template_name = "accounts/password_reset_complete.html"
+
+
+@login_required
+def profile_detail(request: HttpRequest) -> HttpResponse:
+    """Display the authenticated user's profile."""
+    return render(request, "accounts/profile.html")
+
+
+@login_required
+def profile_edit(request: HttpRequest) -> HttpResponse:
+    """Allow the authenticated user to update their own profile details."""
+    if request.method == "POST":
+        form = UserProfileForm(request.POST, request.FILES, instance=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Your profile has been updated.")
+            return redirect("accounts:profile")
+    else:
+        form = UserProfileForm(instance=request.user)
+
+    return render(request, "accounts/profile_edit.html", {"form": form})
