@@ -1,0 +1,67 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-brand shadow-sm" aria-label="Primary">
+  <div class="container">
+    <a class="navbar-brand fw-semibold d-flex align-items-center gap-2" href="{% url 'home' %}">
+      <i class="bi bi-box-seam-fill" aria-hidden="true"></i>
+      <span>StockPulse</span>
+    </a>
+
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#primaryNavbar"
+      aria-controls="primaryNavbar"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="primaryNavbar">
+      {% if user.is_authenticated %}
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        {% block nav_links %}{% endblock %}
+      </ul>
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+        <li class="nav-item">
+          <a
+            class="nav-link d-flex align-items-center gap-2 {% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'profile_edit' %}active fw-semibold{% endif %}"
+            href="{% url 'accounts:profile' %}"
+            {% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'profile_edit' %}aria-current="page"{% endif %}
+          >
+            <i class="bi bi-person-circle" aria-hidden="true"></i>
+            <span>{{ user.username }}</span>
+            <span class="badge text-bg-light text-dark">{{ user.role_label }}</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-light btn-sm">
+              <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+              <span>Logout</span>
+            </button>
+          </form>
+        </li>
+      </ul>
+      {% else %}
+      <ul class="navbar-nav ms-auto gap-lg-2">
+        <li class="nav-item">
+          <a
+            class="nav-link {% if request.resolver_match.url_name == 'login' %}active fw-semibold{% endif %}"
+            href="{% url 'accounts:login' %}"
+            {% if request.resolver_match.url_name == 'login' %}aria-current="page"{% endif %}
+          >Login</a>
+        </li>
+        <li class="nav-item">
+          <a
+            class="nav-link {% if request.resolver_match.url_name == 'register' %}active fw-semibold{% endif %}"
+            href="{% url 'accounts:register' %}"
+            {% if request.resolver_match.url_name == 'register' %}aria-current="page"{% endif %}
+          >Register</a>
+        </li>
+      </ul>
+      {% endif %}
+    </div>
+  </div>
+</nav>
