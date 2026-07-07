@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+      <div class="card-header bg-brand text-white d-flex justify-content-between align-items-center py-3">
+        <h1 class="h5 mb-0">Profile Information</h1>
+        <a href="{% url 'accounts:profile_edit' %}" class="btn btn-light btn-sm fw-semibold">
+          <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Edit Profile
+        </a>
+      </div>
+      <div class="card-body p-4">
+        <div class="row align-items-center g-4">
+          <div class="col-md-4 text-center">
+            {% if user.avatar %}
+            <img
+              src="{{ user.avatar.url }}"
+              alt="{{ user.username }} avatar"
+              class="rounded-circle img-thumbnail object-fit-cover"
+              style="width: 140px; height: 140px;"
+            >
+            {% else %}
+            <img
+              src="{% static 'img/default-avatar.svg' %}"
+              alt="Default user avatar"
+              class="rounded-circle img-thumbnail"
+              style="width: 140px; height: 140px;"
+            >
+            {% endif %}
+            <div class="mt-2">
+              <span class="badge text-bg-secondary">{{ user.role_label }}</span>
+            </div>
+          </div>
+          <div class="col-md-8">
+            <dl class="row mb-0">
+              <dt class="col-sm-4 text-muted">Username</dt>
+              <dd class="col-sm-8">{{ user.username }}</dd>
+
+              <dt class="col-sm-4 text-muted">Full Name</dt>
+              <dd class="col-sm-8">{{ user.get_full_name|default:"—" }}</dd>
+
+              <dt class="col-sm-4 text-muted">Email</dt>
+              <dd class="col-sm-8">{{ user.email }}</dd>
+
+              <dt class="col-sm-4 text-muted">Department</dt>
+              <dd class="col-sm-8">{{ user.department|default:"—" }}</dd>
+
+              <dt class="col-sm-4 text-muted">Phone</dt>
+              <dd class="col-sm-8">{{ user.phone|default:"—" }}</dd>
+
+              <dt class="col-sm-4 text-muted">Address</dt>
+              <dd class="col-sm-8">{{ user.address|default:"—" }}</dd>
+
+              <dt class="col-sm-4 text-muted">Issue Permission</dt>
+              <dd class="col-sm-8">
+                {% if user.can_issue %}
+                <span class="badge text-bg-success">Authorized</span>
+                {% else %}
+                <span class="badge text-bg-secondary">Standard Staff</span>
+                {% endif %}
+              </dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
