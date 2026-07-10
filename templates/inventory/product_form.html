@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Edit {{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+      <div class="card-header bg-brand text-white py-3">
+        <h1 class="h5 mb-0">Edit Product: {{ product.name }}</h1>
+      </div>
+      <div class="card-body p-4">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% include "partials/form_fields.html" %}
+          <div class="d-flex gap-2 justify-content-end">
+            <a href="{% url 'inventory:product_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-brand">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -20,6 +20,15 @@
     <div class="collapse navbar-collapse" id="primaryNavbar">
       {% if user.is_authenticated %}
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        {% if user.is_superuser %}
+        <li class="nav-item">
+          <a
+            class="nav-link {% if request.resolver_match.app_name == 'inventory' %}active fw-semibold{% endif %}"
+            href="{% url 'inventory:product_list' %}"
+            {% if request.resolver_match.app_name == 'inventory' %}aria-current="page"{% endif %}
+          >Products</a>
+        </li>
+        {% endif %}
         {% block nav_links %}{% endblock %}
       </ul>
       <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}{% if has_orders %}Archive{% else %}Delete{% endif %} {{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+  <div class="col-md-7 col-lg-6">
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+      <div class="card-header bg-danger text-white py-3">
+        <h1 class="h5 mb-0">
+          {% if has_orders %}Archive Product{% else %}Delete Product{% endif %}
+        </h1>
+      </div>
+      <div class="card-body p-4">
+        {% if has_orders %}
+        <div class="alert alert-warning">
+          <strong>{{ product.name }}</strong> ({{ product.model_no }}) is referenced by historical orders.
+          To preserve audit integrity, confirming will <strong>archive</strong> it instead of deleting it.
+        </div>
+        {% else %}
+        <div class="alert alert-danger">
+          Are you sure you want to permanently delete <strong>{{ product.name }}</strong> ({{ product.model_no }})?
+        </div>
+        {% endif %}
+
+        <form method="post" class="d-flex justify-content-end gap-2">
+          {% csrf_token %}
+          <a href="{% url 'inventory:product_list' %}" class="btn btn-outline-secondary">Cancel</a>
+          <button type="submit" class="btn btn-danger">
+            {% if has_orders %}Confirm Archive{% else %}Confirm Delete{% endif %}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

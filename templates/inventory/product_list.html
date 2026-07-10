@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Products{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Product Catalog</h1>
+    <p class="text-muted mb-0">Manage inventory items, stock quantities, and low-stock thresholds.</p>
+  </div>
+  {% block product_header_actions %}{% endblock %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+      <div class="card-header bg-brand text-white py-3">
+        <h2 class="h6 mb-0">Add New Product</h2>
+      </div>
+      <div class="card-body">
+        <form method="post" action="{% url 'inventory:product_list' %}" novalidate>
+          {% csrf_token %}
+          {% include "partials/form_fields.html" %}
+          <button type="submit" class="btn btn-brand w-100">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add Product
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card shadow-sm border-0 rounded-4">
+      <div class="card-body">
+        <search class="mb-3">
+          <form method="get" action="{% url 'inventory:product_list' %}" class="row g-2 align-items-end">
+            <div class="col-sm-3">
+              <label for="id_search_type" class="form-label small text-muted mb-1">Search by</label>
+              <select id="id_search_type" name="search_type" class="form-select form-select-sm">
+                <option value="name" {% if search_type == "name" %}selected{% endif %}>Name</option>
+                <option value="model_no" {% if search_type == "model_no" %}selected{% endif %}>Model No</option>
+              </select>
+            </div>
+            <div class="col-sm-4">
+              <label for="id_q" class="form-label small text-muted mb-1">Keyword</label>
+              <input
+                id="id_q"
+                type="search"
+                name="q"
+                value="{{ query }}"
+                placeholder="Search products..."
+                class="form-control form-control-sm"
+                autocapitalize="none"
+                spellcheck="false"
+              >
+            </div>
+            <div class="col-sm-3">
+              <label for="id_category" class="form-label small text-muted mb-1">Category</label>
+              <select id="id_category" name="category" class="form-select form-select-sm">
+                <option value="">All Categories</option>
+                {% for value, label in categories %}
+                <option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-sm-2 d-flex gap-1">
+              <button type="submit" class="btn btn-sm btn-outline-primary flex-grow-1">Filter</button>
+              <a href="{% url 'inventory:product_list' %}" class="btn btn-sm btn-outline-secondary" title="Reset filters">Reset</a>
+            </div>
+          </form>
+        </search>
+
+        <div class="d-flex justify-content-between align-items-center mb-2 small">
+          <span id="product-table-heading" class="text-muted">
+            Showing {{ page_obj.paginator.count }} product{{ page_obj.paginator.count|pluralize }}
+          </span>
+          <div class="d-flex gap-2">
+            <a href="?stock=low" class="text-decoration-none">Low Stock</a>
+            <a href="?stock=out" class="text-decoration-none text-danger">Out of Stock</a>
+            {% if show_archived %}
+            <a href="{% url 'inventory:product_list' %}" class="text-decoration-none">Active Only</a>
+            {% else %}
+            <a href="?archived=1" class="text-decoration-none text-secondary">Archived</a>
+            {% endif %}
+          </div>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="product-table-heading" class="table-wrapper border rounded">
+          <table class="table table-hover align-middle mb-0 bg-white">
+            <caption class="visually-hidden">Inventory product catalog</caption>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Model No</th>
+                <th scope="col">Category</th>
+                <th scope="col">Stock</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in page_obj %}
+              <tr>
+                <td class="fw-medium">{{ item.name }}</td>
+                <td><code>{{ item.model_no }}</code></td>
+                <td>{{ item.get_category_display }}</td>
+                <td>
+                  {% if item.stock_status == "out_of_stock" %}
+                  <span class="badge text-bg-danger">0 (Out)</span>
+                  {% elif item.stock_status == "low_stock" %}
+                  <span class="badge text-bg-warning">{{ item.quantity }} (Low)</span>
+                  {% else %}
+                  <span class="badge text-bg-success">{{ item.quantity }}</span>
+                  {% endif %}
+                </td>
+                <td class="text-nowrap">
+                  <a
+                    href="{% url 'inventory:product_update' item.pk %}"
+                    class="btn btn-sm btn-outline-primary"
+                    aria-label="Edit {{ item.name }}"
+                  >Edit</a>
+                  <a
+                    href="{% url 'inventory:product_delete' item.pk %}"
+                    class="btn btn-sm btn-outline-danger"
+                    aria-label="Delete {{ item.name }}"
+                  >Delete</a>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="5" class="text-center text-muted py-4">No products matched your filters.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        {% include "partials/pagination.html" %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
