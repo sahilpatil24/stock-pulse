@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Stock Audit Log{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Stock Movement Ledger</h1>
+    <p class="text-muted mb-0">Immutable audit trail of restocks, manual adjustments, and order reservations.</p>
+  </div>
+  <a href="{% url 'inventory:product_list' %}" class="btn btn-outline-secondary btn-sm">Back to Products</a>
+</div>
+
+<div class="card shadow-sm border-0 rounded-4">
+  <div class="card-body">
+    <div tabindex="0" role="region" aria-label="Stock movement history" class="table-wrapper border rounded">
+      <table class="table table-hover align-middle mb-0 bg-white">
+        <caption class="visually-hidden">Stock movement history</caption>
+        <thead>
+          <tr>
+            <th scope="col">Timestamp</th>
+            <th scope="col">Product</th>
+            <th scope="col">Reason</th>
+            <th scope="col">Delta</th>
+            <th scope="col">After</th>
+            <th scope="col">Actor</th>
+            <th scope="col">Note</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for move in page_obj %}
+          <tr>
+            <td class="small text-muted text-nowrap">{{ move.created_at|date:"Y-m-d H:i" }}</td>
+            <td class="fw-medium">{{ move.product.name }} <code class="small">{{ move.product.model_no }}</code></td>
+            <td>{{ move.get_reason_display }}</td>
+            <td>
+              {% if move.delta >= 0 %}
+              <span class="badge text-bg-success">+{{ move.delta }}</span>
+              {% else %}
+              <span class="badge text-bg-danger">{{ move.delta }}</span>
+              {% endif %}
+            </td>
+            <td>{{ move.quantity_after }}</td>
+            <td>{{ move.actor.username|default:"System" }}</td>
+            <td class="small text-muted">{{ move.note|default:"—" }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="text-center text-muted py-4">No stock movements recorded yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "partials/pagination.html" %}
+  </div>
+</div>
+{% endblock %}

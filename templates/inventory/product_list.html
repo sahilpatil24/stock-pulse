@@ -8,7 +8,18 @@
     <h1 class="h3 fw-bold mb-1">Product Catalog</h1>
     <p class="text-muted mb-0">Manage inventory items, stock quantities, and low-stock thresholds.</p>
   </div>
-  {% block product_header_actions %}{% endblock %}
+  {% block product_header_actions %}
+  <div class="d-flex gap-2">
+    {% if low_stock_count %}
+    <a href="?stock=low" class="btn btn-warning btn-sm fw-semibold">
+      <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ low_stock_count }} Low / Out of Stock
+    </a>
+    {% endif %}
+    <a href="{% url 'inventory:stock_movements' %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-clock-history me-1" aria-hidden="true"></i>Audit Log
+    </a>
+  </div>
+  {% endblock %}
 </div>
 
 <div class="row g-4">
@@ -113,6 +124,11 @@
                   {% endif %}
                 </td>
                 <td class="text-nowrap">
+                  <a
+                    href="{% url 'inventory:product_adjust' item.pk %}"
+                    class="btn btn-sm btn-outline-success"
+                    aria-label="Adjust stock for {{ item.name }}"
+                  >Stock</a>
                   <a
                     href="{% url 'inventory:product_update' item.pk %}"
                     class="btn btn-sm btn-outline-primary"
