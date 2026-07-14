@@ -38,6 +38,7 @@ DJANGO_APPS = [
 LOCAL_APPS: list[str] = [
     "apps.accounts",
     "apps.inventory",
+    "apps.orders",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + LOCAL_APPS
