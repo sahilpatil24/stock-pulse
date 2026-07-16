@@ -29,6 +29,13 @@
           >Products</a>
         </li>
         {% endif %}
+        <li class="nav-item">
+          <a
+            class="nav-link {% if request.resolver_match.url_name == 'my_orders' %}active fw-semibold{% endif %}"
+            href="{% url 'orders:my_orders' %}"
+            {% if request.resolver_match.url_name == 'my_orders' %}aria-current="page"{% endif %}
+          >My Orders</a>
+        </li>
         {% block nav_links %}{% endblock %}
       </ul>
       <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">

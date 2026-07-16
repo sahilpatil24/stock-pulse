@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Request &amp; Track Orders</h1>
+    <p class="text-muted mb-0">Submit inventory requests and track issuance status in real time.</p>
+  </div>
+  {% block my_orders_actions %}{% endblock %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+      <div class="card-header bg-brand text-white py-3">
+        <h2 class="h6 mb-0">Make Request</h2>
+      </div>
+      <div class="card-body">
+        <form method="post" action="{% url 'orders:my_orders' %}" novalidate>
+          {% csrf_token %}
+          {% include "partials/form_fields.html" %}
+          <div id="product-stock-status" class="alert alert-light border small mb-3" aria-live="polite">
+            Select a product to view its model number and available stock.
+          </div>
+          <button type="submit" class="btn btn-brand w-100">Submit Request</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card shadow-sm border-0 rounded-4">
+      <div class="card-body">
+        <search class="mb-3">
+          <form method="get" action="{% url 'orders:my_orders' %}" class="row g-2 align-items-end">
+            <div class="col-sm-3">
+              <label for="id_search_type" class="form-label small text-muted mb-1">Search by</label>
+              <select id="id_search_type" name="search_type" class="form-select form-select-sm">
+                <option value="product_name" {% if search_type == "product_name" %}selected{% endif %}>Product Name</option>
+                <option value="model_no" {% if search_type == "model_no" %}selected{% endif %}>Model No</option>
+              </select>
+            </div>
+            <div class="col-sm-4">
+              <label for="id_q" class="form-label small text-muted mb-1">Keyword</label>
+              <input id="id_q" type="search" name="q" value="{{ query }}" placeholder="Search your orders..." class="form-control form-control-sm">
+            </div>
+            <div class="col-sm-3">
+              <label for="id_status" class="form-label small text-muted mb-1">Status</label>
+              <select id="id_status" name="status" class="form-select form-select-sm">
+                <option value="">All Statuses</option>
+                {% for val, label in status_choices %}
+                <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-sm-2 d-flex gap-1">
+              <button type="submit" class="btn btn-sm btn-outline-primary flex-grow-1">Filter</button>
+              <a href="{% url 'orders:my_orders' %}" class="btn btn-sm btn-outline-secondary">Reset</a>
+            </div>
+          </form>
+        </search>
+
+        <div id="my-orders-heading" class="small text-muted mb-2">
+          Showing {{ page_obj.paginator.count }} order{{ page_obj.paginator.count|pluralize }}
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="my-orders-heading" class="table-wrapper border rounded">
+          <table class="table table-hover align-middle mb-0 bg-white">
+            <caption class="visually-hidden">Your inventory order requests</caption>
+            <thead>
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col">Model No</th>
+                <th scope="col">Qty</th>
+                <th scope="col">Requested</th>
+                <th scope="col">Status</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for order in page_obj %}
+              <tr>
+                <td class="fw-medium">{{ order.product.name }}</td>
+                <td><code>{{ order.model_no_snapshot }}</code></td>
+                <td>{{ order.quantity }}</td>
+                <td class="small text-muted text-nowrap">{{ order.created_at|date:"Y-m-d H:i" }}</td>
+                <td>
+                  {% if order.status == "Issued" %}
+                  <span class="badge text-bg-success">Issued</span>
+                  {% elif order.status == "Cancelled" %}
+                  <span class="badge text-bg-secondary">Cancelled</span>
+                  {% else %}
+                  <span class="badge text-bg-warning">Not Issued</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if order.is_cancellable_by_owner %}
+                  <form method="post" action="{% url 'orders:cancel_my_order' order.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    <button
+                      type="submit"
+                      class="btn btn-sm btn-outline-danger"
+                      aria-label="Cancel order #{{ order.pk }} for {{ order.product.name }}"
+                    >Cancel</button>
+                  </form>
+                  {% else %}
+                  <span class="text-muted small">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="6" class="text-center text-muted py-4">You have not placed any orders yet.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        {% include "partials/pagination.html" %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const productSelect = document.getElementById("id_product");
+    const qtyInput = document.getElementById("id_quantity");
+    const statusBox = document.getElementById("product-stock-status");
+    if (!productSelect || !statusBox) return;
+
+    const loadProductInfo = async () => {
+      const productId = productSelect.value;
+      if (!productId) {
+        statusBox.textContent = "Select a product to view its model number and available stock.";
+        statusBox.className = "alert alert-light border small mb-3";
+        if (qtyInput) qtyInput.removeAttribute("max");
+        return;
+      }
+      try {
+        const res = await fetch(`/inventory/api/products/${encodeURIComponent(productId)}/`);
+        if (!res.ok) throw new Error("Lookup failed");
+        const data = await res.json();
+        if (data.valid) {
+          statusBox.textContent = `Model: ${data.model_no} | Available Stock: ${data.quantity}`;
+          statusBox.className =
+            data.quantity > 0
+              ? "alert alert-info small mb-3"
+              : "alert alert-danger small mb-3";
+          if (qtyInput && data.quantity > 0) {
+            qtyInput.setAttribute("max", String(data.quantity));
+          }
+        }
+      } catch (_err) {
+        statusBox.textContent = "Unable to load live stock details right now.";
+        statusBox.className = "alert alert-warning small mb-3";
+      }
+    };
+
+    productSelect.addEventListener("change", loadProductInfo);
+    if (productSelect.value) loadProductInfo();
+  });
+</script>
+{% endblock %}

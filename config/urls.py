@@ -17,6 +17,7 @@ urlpatterns = [
     path("healthz/", views.healthcheck, name="healthcheck"),
     path("accounts/", include("apps.accounts.urls")),
     path("inventory/", include("apps.inventory.urls")),
+    path("orders/", include("apps.orders.urls")),
     path("", RedirectView.as_view(pattern_name="accounts:login", permanent=False), name="home"),
 ]
 
