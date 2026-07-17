@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Order Issuance Queue{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Order Issuance Queue</h1>
+    <p class="text-muted mb-0">
+      Review all staff requests, issue stock, or cancel pending orders.
+      <span class="badge text-bg-warning ms-1">{{ pending_count }} Pending</span>
+    </p>
+  </div>
+  {% block queue_header_actions %}{% endblock %}
+</div>
+
+<div class="card shadow-sm border-0 rounded-4">
+  <div class="card-body">
+    <search class="mb-3">
+      <form method="get" action="{% url 'orders:order_queue' %}" class="row g-2 align-items-end">
+        <div class="col-sm-3 col-md-2">
+          <label for="id_search_type" class="form-label small text-muted mb-1">Search by</label>
+          <select id="id_search_type" name="search_type" class="form-select form-select-sm">
+            <option value="product_name" {% if search_type == "product_name" %}selected{% endif %}>Product Name</option>
+            <option value="ordered_by" {% if search_type == "ordered_by" %}selected{% endif %}>Ordered By</option>
+            <option value="model_no" {% if search_type == "model_no" %}selected{% endif %}>Model No</option>
+          </select>
+        </div>
+        <div class="col-sm-4 col-md-3">
+          <label for="id_q" class="form-label small text-muted mb-1">Keyword</label>
+          <input id="id_q" type="search" name="q" value="{{ query }}" placeholder="Search orders..." class="form-control form-control-sm">
+        </div>
+        <div class="col-sm-3 col-md-2">
+          <label for="id_status" class="form-label small text-muted mb-1">Status</label>
+          <select id="id_status" name="status" class="form-select form-select-sm">
+            <option value="">All Statuses</option>
+            {% for val, label in status_choices %}
+            <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-sm-3 col-md-2">
+          <label for="id_sort" class="form-label small text-muted mb-1">Sort</label>
+          <select id="id_sort" name="sort" class="form-select form-select-sm">
+            <option value="priority" {% if sort_by == "priority" %}selected{% endif %}>Pending First</option>
+            <option value="newest" {% if sort_by == "newest" %}selected{% endif %}>Newest First</option>
+            <option value="oldest" {% if sort_by == "oldest" %}selected{% endif %}>Oldest First</option>
+          </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+          <button type="submit" class="btn btn-sm btn-outline-primary flex-grow-1">Apply</button>
+          <a href="{% url 'orders:order_queue' %}" class="btn btn-sm btn-outline-secondary">Reset</a>
+        </div>
+      </form>
+    </search>
+
+    <div id="order-queue-heading" class="small text-muted mb-2">
+      Showing {{ page_obj.paginator.count }} order{{ page_obj.paginator.count|pluralize }}
+    </div>
+
+    <div tabindex="0" role="region" aria-labelledby="order-queue-heading" class="table-wrapper border rounded">
+      <table class="table table-hover align-middle mb-0 bg-white">
+        <caption class="visually-hidden">All inventory orders for issuance</caption>
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Product</th>
+            <th scope="col">Category</th>
+            <th scope="col">Stock</th>
+            <th scope="col">Ordered</th>
+            <th scope="col">Ordered By</th>
+            <th scope="col">Date</th>
+            <th scope="col">Status</th>
+            <th scope="col">Update</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in page_obj %}
+          <tr>
+            <td class="text-muted small">#{{ order.pk }}</td>
+            <td>
+              <div class="fw-medium">{{ order.product.name }}</div>
+              <code class="small">{{ order.model_no_snapshot }}</code>
+            </td>
+            <td>{{ order.product.get_category_display }}</td>
+            <td>{{ order.product.quantity }}</td>
+            <td class="fw-semibold">{{ order.quantity }}</td>
+            <td>{{ order.staff.username }}</td>
+            <td class="small text-muted text-nowrap">{{ order.created_at|date:"Y-m-d H:i" }}</td>
+            <td>
+              {% if order.status == "Issued" %}
+              <span class="badge text-bg-success">Issued</span>
+              {% if order.issued_by %}
+              <div class="small text-muted">by {{ order.issued_by.username }}</div>
+              {% endif %}
+              {% elif order.status == "Cancelled" %}
+              <span class="badge text-bg-secondary">Cancelled</span>
+              {% else %}
+              <span class="badge text-bg-warning">Not Issued</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if order.status == "Cancelled" %}
+              <span class="text-muted small">Closed</span>
+              {% else %}
+              <form method="post" action="{% url 'orders:update_status' order.pk %}" class="d-flex gap-1 align-items-center">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <label for="status-{{ order.pk }}" class="visually-hidden">Status for order #{{ order.pk }}</label>
+                <select id="status-{{ order.pk }}" name="status" class="form-select form-select-sm" style="min-width: 8.5rem;">
+                  {% for val, label in status_choices %}
+                  <option value="{{ val }}" {% if order.status == val %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-sm btn-brand">Save</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="9" class="text-center text-muted py-4">No orders match the current filters.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include "partials/pagination.html" %}
+  </div>
+</div>
+{% endblock %}
