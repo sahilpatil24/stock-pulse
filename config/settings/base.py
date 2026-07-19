@@ -39,6 +39,7 @@ LOCAL_APPS: list[str] = [
     "apps.accounts",
     "apps.inventory",
     "apps.orders",
+    "apps.announcements",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + LOCAL_APPS
@@ -69,6 +70,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "apps.announcements.context_processors.active_announcement",
             ],
         },
     },

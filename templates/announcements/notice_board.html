@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Information &amp; Notices{% endblock %}
+
+{% block announcement_slot %}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Notice Board</h1>
+    <p class="text-muted mb-0">Operational updates and announcements for all staff.</p>
+  </div>
+  {% if user.can_issue %}
+  <a href="{% url 'announcements:edit_notice' %}" class="btn btn-brand btn-sm">
+    <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Edit Active Notice
+  </a>
+  {% endif %}
+</div>
+
+<div class="card shadow-sm border-0 rounded-4 mb-4">
+  <div class="card-header bg-brand text-white py-3">
+    <h2 class="h6 mb-0">Current Announcement</h2>
+  </div>
+  <div class="card-body p-4">
+    {% if active %}
+    <div class="d-flex justify-content-between align-items-start gap-3">
+      <div>
+        <span class="badge text-bg-{{ active.priority }} mb-2">{{ active.get_priority_display }}</span>
+        <h3 class="h5 fw-bold">{{ active.title }}</h3>
+        <p class="mb-2">{{ active.message }}</p>
+        <p class="small text-muted mb-0">
+          Updated {{ active.updated_at|date:"Y-m-d H:i" }}{% if active.updated_by %} by {{ active.updated_by.username }}{% endif %}
+        </p>
+      </div>
+    </div>
+    {% else %}
+    <p class="text-muted mb-0">No active announcements at this time.</p>
+    {% endif %}
+  </div>
+</div>
+
+{% if history %}
+<div class="card shadow-sm border-0 rounded-4">
+  <div class="card-body">
+    <h2 class="h6 fw-bold mb-3">Recent Updates</h2>
+    <ul class="list-group list-group-flush">
+      {% for item in history %}
+      <li class="list-group-item px-0 d-flex justify-content-between align-items-start gap-3">
+        <div>
+          <span class="fw-medium">{{ item.title }}</span>
+          <p class="small text-muted mb-0">{{ item.message|truncatechars:140 }}</p>
+        </div>
+        <span class="small text-muted text-nowrap">{{ item.updated_at|date:"Y-m-d" }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -19,7 +19,11 @@
 
   <main id="main-content" tabindex="-1" class="flex-grow-1 py-4">
     <div class="container">
-      {% block announcement_slot %}{% endblock %}
+      {% block announcement_slot %}
+      {% if user.is_authenticated %}
+        {% include "partials/announcement_banner.html" %}
+      {% endif %}
+      {% endblock %}
       {% include "partials/messages.html" %}
       {% block content %}{% endblock %}
     </div>

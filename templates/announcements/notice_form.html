@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Announcement{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+      <div class="card-header bg-brand text-white py-3">
+        <h1 class="h5 mb-0">Update System Announcement</h1>
+      </div>
+      <div class="card-body p-4">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% include "partials/form_fields.html" %}
+          <div class="d-flex justify-content-end gap-2">
+            <a href="{% url 'announcements:notice_board' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-brand">Save Announcement</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

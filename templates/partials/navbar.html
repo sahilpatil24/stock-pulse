@@ -45,6 +45,13 @@
           >Order Queue</a>
         </li>
         {% endif %}
+        <li class="nav-item">
+          <a
+            class="nav-link {% if request.resolver_match.app_name == 'announcements' %}active fw-semibold{% endif %}"
+            href="{% url 'announcements:notice_board' %}"
+            {% if request.resolver_match.app_name == 'announcements' %}aria-current="page"{% endif %}
+          >Information</a>
+        </li>
         {% block nav_links %}{% endblock %}
       </ul>
       <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">

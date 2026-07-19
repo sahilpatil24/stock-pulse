@@ -1,0 +1,20 @@
+{% if active_announcement %}
+<div class="alert alert-{{ active_announcement.priority }} d-flex justify-content-between align-items-start gap-3 shadow-sm mb-3" role="region" aria-label="System announcement">
+  <div>
+    <div class="fw-semibold d-flex align-items-center gap-2">
+      <i class="bi bi-megaphone-fill" aria-hidden="true"></i>
+      <span>{{ active_announcement.title }}</span>
+    </div>
+    <p class="mb-0 mt-1">{{ active_announcement.message }}</p>
+  </div>
+  {% if user.can_issue %}
+  <a
+    href="{% url 'announcements:edit_notice' %}"
+    class="btn btn-sm btn-outline-dark flex-shrink-0"
+    aria-label="Edit announcement"
+  >
+    <i class="bi bi-pencil-square" aria-hidden="true"></i>
+  </a>
+  {% endif %}
+</div>
+{% endif %}
