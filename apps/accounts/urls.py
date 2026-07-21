@@ -13,6 +13,9 @@ urlpatterns = [
     path("register/", views.register, name="register"),
     path("profile/", views.profile_detail, name="profile"),
     path("profile/edit/", views.profile_edit, name="profile_edit"),
+    path("staff/", views.staff_list, name="staff_list"),
+    path("staff/<int:pk>/", views.staff_detail, name="staff_detail"),
+    path("staff/<int:pk>/permission/", views.toggle_issue_permission, name="toggle_issue_permission"),
     path("password-reset/", views.CustomPasswordResetView.as_view(), name="password_reset"),
     path(
         "password-reset/done/",

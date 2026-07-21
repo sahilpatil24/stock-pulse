@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Staff Directory{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Staff Directory &amp; Permissions</h1>
+    <p class="text-muted mb-0">Inspect staff accounts and delegate order-issuance authority.</p>
+  </div>
+</div>
+
+<div class="card shadow-sm border-0 rounded-4">
+  <div class="card-body">
+    <search class="mb-3">
+      <form method="get" action="{% url 'accounts:staff_list' %}" class="row g-2 align-items-end">
+        <div class="col-sm-3 col-md-2">
+          <label for="id_search_type" class="form-label small text-muted mb-1">Search by</label>
+          <select id="id_search_type" name="search_type" class="form-select form-select-sm">
+            <option value="username" {% if search_type == "username" %}selected{% endif %}>Username</option>
+            <option value="email" {% if search_type == "email" %}selected{% endif %}>Email</option>
+          </select>
+        </div>
+        <div class="col-sm-4 col-md-4">
+          <label for="id_q" class="form-label small text-muted mb-1">Keyword</label>
+          <input id="id_q" type="search" name="q" value="{{ query }}" placeholder="Search staff..." class="form-control form-control-sm">
+        </div>
+        <div class="col-sm-3 col-md-3">
+          <label for="id_role" class="form-label small text-muted mb-1">Role</label>
+          <select id="id_role" name="role" class="form-select form-select-sm">
+            <option value="">All Roles</option>
+            <option value="admin" {% if role_filter == "admin" %}selected{% endif %}>Admin</option>
+            <option value="issuer" {% if role_filter == "issuer" %}selected{% endif %}>Issuer</option>
+            <option value="staff" {% if role_filter == "staff" %}selected{% endif %}>Staff</option>
+          </select>
+        </div>
+        <div class="col-sm-2 col-md-3 d-flex gap-2">
+          <button type="submit" class="btn btn-sm btn-outline-primary flex-grow-1">Filter</button>
+          <a href="{% url 'accounts:staff_list' %}" class="btn btn-sm btn-outline-secondary">Reset</a>
+        </div>
+      </form>
+    </search>
+
+    <div id="staff-directory-heading" class="small text-muted mb-2">
+      Showing {{ page_obj.paginator.count }} user{{ page_obj.paginator.count|pluralize }}
+    </div>
+
+    <div tabindex="0" role="region" aria-labelledby="staff-directory-heading" class="table-wrapper border rounded">
+      <table class="table table-hover align-middle mb-0 bg-white">
+        <caption class="visually-hidden">Registered staff accounts and issue permissions</caption>
+        <thead>
+          <tr>
+            <th scope="col">Details</th>
+            <th scope="col">Username</th>
+            <th scope="col">Email</th>
+            <th scope="col">Phone</th>
+            <th scope="col">Role</th>
+            <th scope="col">Issue Permission</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for member in page_obj %}
+          <tr>
+            <td>
+              <a
+                href="{% url 'accounts:staff_detail' member.pk %}"
+                class="btn btn-sm btn-outline-info"
+                aria-label="View details for {{ member.username }}"
+              >View</a>
+            </td>
+            <td class="fw-medium">{{ member.username }}</td>
+            <td>{{ member.email }}</td>
+            <td>{{ member.phone|default:"—" }}</td>
+            <td><span class="badge text-bg-secondary">{{ member.role_label }}</span></td>
+            <td>
+              <form method="post" action="{% url 'accounts:toggle_issue_permission' member.pk %}" class="d-flex gap-1 align-items-center">
+                {% csrf_token %}
+                <label for="perm-{{ member.pk }}" class="visually-hidden">Issue permission for {{ member.username }}</label>
+                <select id="perm-{{ member.pk }}" name="can_issue_orders" class="form-select form-select-sm" style="width: 5.5rem;" {% if member.is_superuser %}disabled{% endif %}>
+                  <option value="yes" {% if member.can_issue %}selected{% endif %}>Yes</option>
+                  <option value="no" {% if not member.can_issue %}selected{% endif %}>No</option>
+                </select>
+                {% if not member.is_superuser %}
+                <button type="submit" class="btn btn-sm btn-brand">Update</button>
+                {% else %}
+                <span class="small text-muted">Locked</span>
+                {% endif %}
+              </form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="text-center text-muted py-4">No staff members matched your search.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include "partials/pagination.html" %}
+  </div>
+</div>
+{% endblock %}

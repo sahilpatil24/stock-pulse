@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Staff: {{ staff_member.username }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 fw-bold mb-0">Staff Profile: {{ staff_member.username }}</h1>
+  <a href="{% url 'accounts:staff_list' %}" class="btn btn-outline-secondary btn-sm">Back to Directory</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card shadow-sm border-0 rounded-4">
+      <div class="card-body text-center p-4">
+        {% if staff_member.avatar %}
+        <img
+          src="{{ staff_member.avatar.url }}"
+          alt="{{ staff_member.username }} avatar"
+          class="rounded-circle img-thumbnail object-fit-cover mb-3"
+          style="width: 120px; height: 120px;"
+        >
+        {% else %}
+        <img
+          src="{% static 'img/default-avatar.svg' %}"
+          alt="Default user avatar"
+          class="rounded-circle img-thumbnail mb-3"
+          style="width: 120px; height: 120px;"
+        >
+        {% endif %}
+        <h2 class="h5 fw-bold mb-1">{{ staff_member.get_full_name|default:staff_member.username }}</h2>
+        <span class="badge text-bg-secondary mb-3">{{ staff_member.role_label }}</span>
+
+        <dl class="row text-start small mb-0">
+          <dt class="col-4 text-muted">Email</dt>
+          <dd class="col-8">{{ staff_member.email }}</dd>
+
+          <dt class="col-4 text-muted">Department</dt>
+          <dd class="col-8">{{ staff_member.department|default:"—" }}</dd>
+
+          <dt class="col-4 text-muted">Phone</dt>
+          <dd class="col-8">{{ staff_member.phone|default:"—" }}</dd>
+
+          <dt class="col-4 text-muted">Address</dt>
+          <dd class="col-8">{{ staff_member.address|default:"—" }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card shadow-sm border-0 rounded-4">
+      <div class="card-header bg-brand text-white py-3">
+        <h2 class="h6 mb-0">Recent Orders</h2>
+      </div>
+      <div class="card-body">
+        <div tabindex="0" role="region" aria-label="Staff recent orders" class="table-wrapper border rounded">
+          <table class="table table-sm align-middle mb-0 bg-white">
+            <caption class="visually-hidden">Recent orders placed by {{ staff_member.username }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col">Qty</th>
+                <th scope="col">Date</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for order in recent_orders %}
+              <tr>
+                <td>{{ order.product.name }}</td>
+                <td>{{ order.quantity }}</td>
+                <td class="small text-muted">{{ order.created_at|date:"Y-m-d" }}</td>
+                <td>{{ order.get_status_display }}</td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="4" class="text-center text-muted py-3">No orders placed yet.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

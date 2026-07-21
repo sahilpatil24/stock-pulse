@@ -28,6 +28,13 @@
             {% if request.resolver_match.app_name == 'inventory' %}aria-current="page"{% endif %}
           >Products</a>
         </li>
+        <li class="nav-item">
+          <a
+            class="nav-link {% if request.resolver_match.url_name == 'staff_list' or request.resolver_match.url_name == 'staff_detail' %}active fw-semibold{% endif %}"
+            href="{% url 'accounts:staff_list' %}"
+            {% if request.resolver_match.url_name == 'staff_list' or request.resolver_match.url_name == 'staff_detail' %}aria-current="page"{% endif %}
+          >Staff</a>
+        </li>
         {% endif %}
         <li class="nav-item">
           <a
