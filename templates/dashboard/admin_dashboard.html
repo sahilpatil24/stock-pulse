@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Operations Dashboard</h1>
+    <p class="text-muted mb-0">Live inventory health, order fulfillment status, and recent stock movements.</p>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <a href="{% url 'accounts:staff_list' %}" class="text-decoration-none text-reset">
+      <div class="card kpi-card shadow-sm border-0 h-100">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small text-muted fw-medium">Active Staff</div>
+            <div class="fs-2 fw-bold">{{ staff_count }}</div>
+          </div>
+          <i class="bi bi-people fs-1 text-primary opacity-75" aria-hidden="true"></i>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <a href="{% url 'inventory:product_list' %}" class="text-decoration-none text-reset">
+      <div class="card kpi-card shadow-sm border-0 h-100">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small text-muted fw-medium">Active Products</div>
+            <div class="fs-2 fw-bold">{{ product_count }}</div>
+          </div>
+          <i class="bi bi-box-seam fs-1 text-success opacity-75" aria-hidden="true"></i>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <a href="{% url 'orders:order_queue' %}?status=Pending" class="text-decoration-none text-reset">
+      <div class="card kpi-card shadow-sm border-0 h-100">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small text-muted fw-medium">Pending Orders</div>
+            <div class="fs-2 fw-bold">{{ pending_order_count }}</div>
+          </div>
+          <i class="bi bi-hourglass-split fs-1 text-warning opacity-75" aria-hidden="true"></i>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <a href="{% url 'inventory:product_list' %}?stock=low" class="text-decoration-none text-reset">
+      <div class="card kpi-card shadow-sm border-0 h-100">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small text-muted fw-medium">Low / Out of Stock</div>
+            <div class="fs-2 fw-bold text-danger">{{ low_stock_count }}</div>
+          </div>
+          <i class="bi bi-exclamation-octagon fs-1 text-danger opacity-75" aria-hidden="true"></i>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="card shadow-sm border-0 rounded-4 h-100">
+      <div class="card-body">
+        <h2 class="h6 fw-bold mb-3">Available Stock vs. Total Ordered</h2>
+        <figure class="mb-0">
+          <canvas id="stockComparisonChart" height="140" aria-label="Bar chart of available stock versus total ordered quantities"></canvas>
+          <figcaption class="small text-muted mt-2">
+            Top active products ranked by demand and current stock levels.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card shadow-sm border-0 rounded-4 h-100">
+      <div class="card-body">
+        <h2 class="h6 fw-bold mb-3">Orders by Status ({{ total_orders }} total)</h2>
+        <figure class="mb-0">
+          <canvas id="orderStatusChart" height="220" aria-label="Doughnut chart of order statuses"></canvas>
+          <figcaption class="small text-muted mt-2">
+            Breakdown across Not Issued, Issued, and Cancelled requests.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card shadow-sm border-0 rounded-4 h-100">
+      <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-bold mb-0">Low-Stock Alerts</h2>
+        <a href="{% url 'inventory:product_list' %}?stock=low" class="small text-decoration-none">View all</a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <caption class="visually-hidden">Products at or below low stock threshold</caption>
+            <thead class="table-light">
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col">Stock</th>
+                <th scope="col">Threshold</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in low_stock_products %}
+              <tr>
+                <td class="fw-medium">{{ item.name }} <code class="small">{{ item.model_no }}</code></td>
+                <td>
+                  <span class="badge {% if item.quantity == 0 %}text-bg-danger{% else %}text-bg-warning{% endif %}">
+                    {{ item.quantity }}
+                  </span>
+                </td>
+                <td>{{ item.low_stock_threshold }}</td>
+                <td>
+                  <a href="{% url 'inventory:product_adjust' item.pk %}" class="btn btn-sm btn-outline-success">Restock</a>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="4" class="text-center text-muted py-4">All products are above low-stock thresholds.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm border-0 rounded-4 h-100">
+      <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-bold mb-0">Recent Stock Movements</h2>
+        <a href="{% url 'inventory:stock_movements' %}" class="small text-decoration-none">Full ledger</a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <caption class="visually-hidden">Latest stock movements</caption>
+            <thead class="table-light">
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col">Reason</th>
+                <th scope="col">Delta</th>
+                <th scope="col">When</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for move in recent_movements %}
+              <tr>
+                <td class="fw-medium">{{ move.product.name }}</td>
+                <td class="small">{{ move.get_reason_display }}</td>
+                <td>
+                  <span class="badge {% if move.delta >= 0 %}text-bg-success{% else %}text-bg-danger{% endif %}">
+                    {% if move.delta >= 0 %}+{% endif %}{{ move.delta }}
+                  </span>
+                </td>
+                <td class="small text-muted text-nowrap">{{ move.created_at|date:"Y-m-d H:i" }}</td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="4" class="text-center text-muted py-4">No stock activity recorded yet.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{ stock_chart_data|json_script:"stock-chart-data" }}
+{{ status_chart_data|json_script:"status-chart-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    if (typeof Chart === "undefined") return;
+
+    const stockEl = document.getElementById("stock-chart-data");
+    const statusEl = document.getElementById("status-chart-data");
+
+    if (stockEl) {
+      const stockData = JSON.parse(stockEl.textContent);
+      const ctx = document.getElementById("stockComparisonChart");
+      if (ctx) {
+        new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: stockData.labels,
+            datasets: [
+              {
+                label: "Available Stock",
+                data: stockData.stock,
+                backgroundColor: "rgba(18, 43, 78, 0.85)",
+              },
+              {
+                label: "Total Ordered",
+                data: stockData.ordered,
+                backgroundColor: "rgba(13, 110, 253, 0.6)",
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+          },
+        });
+      }
+    }
+
+    if (statusEl) {
+      const statusData = JSON.parse(statusEl.textContent);
+      const ctx2 = document.getElementById("orderStatusChart");
+      if (ctx2) {
+        new Chart(ctx2, {
+          type: "doughnut",
+          data: {
+            labels: statusData.labels,
+            datasets: [
+              {
+                data: statusData.counts,
+                backgroundColor: ["#ffc107", "#198754", "#6c757d"],
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { position: "bottom" } },
+          },
+        });
+      }
+    }
+  });
+</script>
+{% endblock %}

@@ -23,6 +23,13 @@
         {% if user.is_superuser %}
         <li class="nav-item">
           <a
+            class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active fw-semibold{% endif %}"
+            href="{% url 'dashboard' %}"
+            {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}
+          >Dashboard</a>
+        </li>
+        <li class="nav-item">
+          <a
             class="nav-link {% if request.resolver_match.app_name == 'inventory' %}active fw-semibold{% endif %}"
             href="{% url 'inventory:product_list' %}"
             {% if request.resolver_match.app_name == 'inventory' %}aria-current="page"{% endif %}

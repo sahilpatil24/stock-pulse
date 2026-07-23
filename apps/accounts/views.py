@@ -19,7 +19,7 @@ User = get_user_model()
 def register(request: HttpRequest) -> HttpResponse:
     """Register a new standard staff account."""
     if request.user.is_authenticated:
-        return redirect("accounts:profile")
+        return redirect("dashboard")
 
     if request.method == "POST":
         form = RegisterForm(request.POST)

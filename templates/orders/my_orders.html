@@ -8,7 +8,16 @@
     <h1 class="h3 fw-bold mb-1">Request &amp; Track Orders</h1>
     <p class="text-muted mb-0">Submit inventory requests and track issuance status in real time.</p>
   </div>
-  {% block my_orders_actions %}{% endblock %}
+  {% block my_orders_actions %}
+  <div class="d-flex gap-2">
+    {% if user.can_issue %}
+    <a href="{% url 'orders:order_queue' %}" class="btn btn-brand btn-sm">
+      <i class="bi bi-inboxes me-1" aria-hidden="true"></i>Open Issuance Queue
+    </a>
+    {% endif %}
+    {% block my_orders_export_actions %}{% endblock %}
+  </div>
+  {% endblock %}
 </div>
 
 <div class="row g-4">
