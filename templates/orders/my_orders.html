@@ -15,7 +15,11 @@
       <i class="bi bi-inboxes me-1" aria-hidden="true"></i>Open Issuance Queue
     </a>
     {% endif %}
-    {% block my_orders_export_actions %}{% endblock %}
+    {% block my_orders_export_actions %}
+    <a href="{% url 'orders:export_mine' %}" class="btn btn-outline-success btn-sm">
+      <i class="bi bi-file-earmark-spreadsheet me-1" aria-hidden="true"></i>Export My Orders (.xlsx)
+    </a>
+    {% endblock %}
   </div>
   {% endblock %}
 </div>

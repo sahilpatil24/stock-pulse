@@ -9,6 +9,7 @@ from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
 from apps.accounts.permissions import admin_required
+from apps.orders.exports import export_products_workbook
 
 from .forms import ProductForm, StockAdjustmentForm
 from .models import Product, StockMovement
@@ -240,3 +241,10 @@ def product_detail_api(request: HttpRequest, pk: int) -> JsonResponse:
             "stock_status": product.stock_status,
         }
     )
+
+
+@admin_required
+def export_products(request: HttpRequest) -> HttpResponse:
+    """Export the product catalog to an .xlsx workbook."""
+    products = Product.objects.order_by("name", "model_no")
+    return export_products_workbook(products, filename="products.xlsx")

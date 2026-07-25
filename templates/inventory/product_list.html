@@ -15,6 +15,9 @@
       <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ low_stock_count }} Low / Out of Stock
     </a>
     {% endif %}
+    <a href="{% url 'inventory:export_products' %}" class="btn btn-outline-success btn-sm">
+      <i class="bi bi-file-earmark-spreadsheet me-1" aria-hidden="true"></i>Export (.xlsx)
+    </a>
     <a href="{% url 'inventory:stock_movements' %}" class="btn btn-outline-secondary btn-sm">
       <i class="bi bi-clock-history me-1" aria-hidden="true"></i>Audit Log
     </a>

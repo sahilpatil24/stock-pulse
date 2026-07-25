@@ -11,7 +11,11 @@
       <span class="badge text-bg-warning ms-1">{{ pending_count }} Pending</span>
     </p>
   </div>
-  {% block queue_header_actions %}{% endblock %}
+  {% block queue_header_actions %}
+  <a href="{% url 'orders:export_all' %}" class="btn btn-outline-success btn-sm">
+    <i class="bi bi-file-earmark-spreadsheet me-1" aria-hidden="true"></i>Export All Orders (.xlsx)
+  </a>
+  {% endblock %}
 </div>
 
 <div class="card shadow-sm border-0 rounded-4">

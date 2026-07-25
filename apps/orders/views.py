@@ -12,6 +12,7 @@ from django.views.decorators.http import require_POST
 
 from apps.accounts.permissions import issuer_required
 
+from .exports import export_orders_workbook
 from .forms import OrderRequestForm, OrderStatusForm
 from .models import Order
 from .services import OrderError, cancel_staff_order, place_order, update_order_status
@@ -172,3 +173,24 @@ def update_status(request: HttpRequest, pk: int) -> HttpResponse:
     if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
         return redirect(next_url)
     return redirect("orders:order_queue")
+
+
+@login_required
+def export_my_orders(request: HttpRequest) -> HttpResponse:
+    """Export the authenticated user's own orders as an .xlsx file."""
+    orders = (
+        Order.objects.filter(staff=request.user)
+        .select_related("product", "staff", "issued_by")
+        .order_by("-created_at", "-id")
+    )
+    return export_orders_workbook(orders, filename="my-orders.xlsx")
+
+
+@issuer_required
+def export_all_orders(request: HttpRequest) -> HttpResponse:
+    """Export all orders for issuers and admins as an .xlsx file."""
+    orders = (
+        Order.objects.select_related("product", "staff", "issued_by")
+        .order_by("-created_at", "-id")
+    )
+    return export_orders_workbook(orders, filename="all-orders.xlsx")
