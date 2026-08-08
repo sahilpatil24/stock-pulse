@@ -85,6 +85,9 @@
             <td>
               <div class="fw-medium">{{ order.product.name }}</div>
               <code class="small">{{ order.model_no_snapshot }}</code>
+              {% if order.notes %}
+              <div class="small text-muted mt-1">{{ order.notes }}</div>
+              {% endif %}
             </td>
             <td>{{ order.product.get_category_display }}</td>
             <td>{{ order.product.quantity }}</td>

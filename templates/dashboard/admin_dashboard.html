@@ -102,11 +102,11 @@
   <div class="col-lg-6">
     <div class="card shadow-sm border-0 rounded-4 h-100">
       <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-        <h2 class="h6 fw-bold mb-0">Low-Stock Alerts</h2>
+        <h2 id="low-stock-heading" class="h6 fw-bold mb-0">Low-Stock Alerts</h2>
         <a href="{% url 'inventory:product_list' %}?stock=low" class="small text-decoration-none">View all</a>
       </div>
       <div class="card-body p-0">
-        <div class="table-responsive">
+        <div tabindex="0" role="region" aria-labelledby="low-stock-heading" class="table-wrapper">
           <table class="table table-hover align-middle mb-0">
             <caption class="visually-hidden">Products at or below low stock threshold</caption>
             <thead class="table-light">
@@ -146,11 +146,11 @@
   <div class="col-lg-6">
     <div class="card shadow-sm border-0 rounded-4 h-100">
       <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-        <h2 class="h6 fw-bold mb-0">Recent Stock Movements</h2>
+        <h2 id="recent-movements-heading" class="h6 fw-bold mb-0">Recent Stock Movements</h2>
         <a href="{% url 'inventory:stock_movements' %}" class="small text-decoration-none">Full ledger</a>
       </div>
       <div class="card-body p-0">
-        <div class="table-responsive">
+        <div tabindex="0" role="region" aria-labelledby="recent-movements-heading" class="table-wrapper">
           <table class="table table-hover align-middle mb-0">
             <caption class="visually-hidden">Latest stock movements</caption>
             <thead class="table-light">

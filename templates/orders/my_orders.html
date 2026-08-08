@@ -95,7 +95,12 @@
             <tbody>
               {% for order in page_obj %}
               <tr>
-                <td class="fw-medium">{{ order.product.name }}</td>
+                <td>
+                  <div class="fw-medium">{{ order.product.name }}</div>
+                  {% if order.notes %}
+                  <div class="small text-muted">{{ order.notes }}</div>
+                  {% endif %}
+                </td>
                 <td><code>{{ order.model_no_snapshot }}</code></td>
                 <td>{{ order.quantity }}</td>
                 <td class="small text-muted text-nowrap">{{ order.created_at|date:"Y-m-d H:i" }}</td>
@@ -110,7 +115,12 @@
                 </td>
                 <td>
                   {% if order.is_cancellable_by_owner %}
-                  <form method="post" action="{% url 'orders:cancel_my_order' order.pk %}" class="d-inline">
+                  <form
+                    method="post"
+                    action="{% url 'orders:cancel_my_order' order.pk %}"
+                    class="d-inline"
+                    data-confirm-message="Cancel order #{{ order.pk }} for {{ order.product.name }}? Reserved stock will be restored."
+                  >
                     {% csrf_token %}
                     <button
                       type="submit"
